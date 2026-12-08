@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>易經六十四卦決斷羅盤 | 現代新中式占卜決策工具</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：思源宋體與思源黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: {
+                            950: '#0a0b0d',
+                            900: '#121417',
+                            800: '#1a1d23',
+                            700: '#262b34',
+                        },
+                        gold: {
+                            300: '#f3d999',
+                            400: '#e5c06e',
+                            500: '#d4af37',
+                            600: '#aa8929',
+                        },
+                        cinnabar: {
+                            500: '#c83e37',
+                            600: '#a62c26',
+                        },
+                        jade: {
+                            400: '#4ea898',
+                            500: '#358879',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 25px rgba(212, 175, 55, 0.25)',
+                        'gold-strong': '0 0 35px rgba(212, 175, 55, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂水墨背景與細節樣式 */
+        body {
+            background-color: #0a0b0d;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+                radial-gradient(circle at 15% 85%, rgba(53, 136, 121, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 85% 85%, rgba(200, 62, 55, 0.06) 0%, transparent 50%);
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        /* 宣紙細微噪點質感 */
+        .paper-texture {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+        }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121417;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c313a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* 羅盤外圈緩慢呼吸光暈 */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.15), inset 0 0 20px rgba(212, 175, 55, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.3), inset 0 0 30px rgba(212, 175, 55, 0.2); }
+        }
+        .compass-frame {
+            animation: pulseGlow 5s infinite ease-in-out;
+        }
+
+        /* 卦象符號立體金邊 */
+        .hex-symbol-glow {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        /* 抽屜動畫 */
+        .drawer-transition {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="paper-texture min-h-screen flex flex-col font-sans selection:bg-gold-500 selection:text-ink-950">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full border-b border-gold-500/20 bg-ink-950/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- 左側標題與太極徽章 -->
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-full border border-gold-500/60 flex items-center justify-center bg-ink-900 shadow-gold-glow">
+                    <span class="text-gold-400 text-xl leading-none">☯</span>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wider text-gold-300">易經決斷羅盤</h1>
+                    <p class="text-[11px] text-gray-400 hidden sm:block tracking-widest">觀象玩辭 · 決疑定志</p>
+                </div>
+            </div>
+
+            <!-- 右側控制按鈕群 -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- 模式切換器：64卦 vs 8卦 -->
+                <div class="bg-ink-900 p-1 rounded-xl border border-gold-500/30 flex items-center text-xs sm:text-sm">
+                    <button id="mode-64-btn" onclick="switchMode(64)" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all bg-gold-500 text-ink-950 shadow-sm">
+                        六十四卦
+                    </button>
+                    <button id="mode-8-btn" onclick="switchMode(8)" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all text-gray-400 hover:text-gold-300">
+                        經典八卦
+                    </button>
+                </div>
+
+                <!-- 音效開關 -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="切換音效" class="p-2.5 rounded-xl bg-ink-900 border border-gold-500/30 text-gold-400 hover:bg-ink-800 transition-colors">
+                    <!-- 預設開啟音量圖示 -->
+                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+                    </svg>
+                </button>
+
+                <!-- 歷史紀錄按鈕 -->
+                <button onclick="toggleHistoryDrawer()" class="relative p-2.5 rounded-xl bg-ink-900 border border-gold-500/30 text-gold-400 hover:bg-ink-800 transition-colors flex items-center space-x-1.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="hidden md:inline text-sm font-medium">占卜紀錄</span>
+                    <span id="history-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cinnabar-500 text-white text-[11px] font-bold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- 左側/上方：轉盤互動區 (佔 7 欄) -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+            
+            <!-- 問卦輸入框 (儀式感) -->
+            <div class="w-full max-w-lg mb-5">
+                <div class="relative flex items-center">
+                    <span class="absolute left-3.5 text-gold-500/70 text-sm">問念</span>
+                    <input type="text" id="question-input" maxlength="60"
+                        placeholder="默念心中猶豫之事或選項（選填，例如：該不該接受這份新工作？）" 
+                        class="w-full pl-14 pr-10 py-3 rounded-2xl bg-ink-900/90 border border-gold-500/30 text-sm sm:text-base text-gray-100 placeholder-gray-500 focus:outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400/50 transition-all shadow-inner">
+                    <button id="clear-question-btn" onclick="clearQuestion()" class="hidden absolute right-3 text-gray-500 hover:text-gray-300 p-1">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- 羅盤轉盤容器 -->
+            <div class="relative w-full max-w-[440px] sm:max-w-[500px] aspect-square flex items-center justify-center my-1">
+                <!-- 外圍裝飾金環 -->
+                <div class="absolute inset-0 rounded-full border-2 border-gold-500/30 compass-frame pointer-events-none"></div>
+                <div class="absolute inset-2 rounded-full border border-dashed border-gold-500/20 pointer-events-none"></div>
+
+                <!-- 頂部天心指針 (朱砂紅 + 鎏金鑲邊) -->
+                <div class="absolute -top-3 sm:-top-4 z-20 flex flex-col items-center pointer-events-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
+                    <div class="px-2.5 py-0.5 rounded-full bg-ink-950 border border-gold-400 text-[10px] font-serif text-gold-300 tracking-widest mb-0.5 shadow">天機</div>
+                    <svg class="w-8 h-10 sm:w-9 sm:h-11 text-cinnabar-500" viewBox="0 0 36 44" fill="none">
+                        <path d="M18 44L3 10C3 4.47715 9.71573 0 18 0C26.2843 0 33 4.47715 33 10L18 44Z" fill="currentColor"/>
+                        <path d="M18 41L5.5 10.5C5.5 6.2 11.1 2.5 18 2.5C24.9 2.5 30.5 6.2 30.5 10.5L18 41Z" stroke="#f3d999" stroke-width="1.5"/>
+                        <circle cx="18" cy="11" r="3.5" fill="#f3d999"/>
+                    </svg>
+                </div>
+
+                <!-- 互動 Canvas 轉盤 -->
+                <div id="canvas-wrapper" class="w-[92%] h-[92%] relative rounded-full overflow-hidden shadow-2xl cursor-pointer">
+                    <canvas id="wheel-canvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- 中央起卦啟動按鈕 (太極天池) -->
+                <button id="spin-btn" onclick="startSpin()" 
+                    class="absolute z-20 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-ink-800 via-ink-900 to-ink-950 border-2 border-gold-400 shadow-gold-strong flex flex-col items-center justify-center group hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
+                    <div class="absolute inset-1.5 rounded-full border border-gold-500/40 group-hover:border-gold-300 transition-colors"></div>
+                    <span id="spin-btn-title" class="font-serif font-bold text-lg sm:text-xl text-gold-300 tracking-widest group-hover:text-white transition-colors">起卦</span>
+                    <span id="spin-btn-sub" class="text-[10px] sm:text-xs text-gold-500/80 mt-0.5 tracking-wider">點擊轉動</span>
+                </button>
+            </div>
+
+            <!-- 底部提示 / 滑鼠懸停預覽條 -->
+            <div id="hover-preview-bar" class="mt-4 h-9 px-4 rounded-full bg-ink-900/80 border border-gold-500/20 flex items-center justify-center text-xs sm:text-sm text-gray-400 transition-all">
+                <span>💡 誠心默念所求之事，點擊中央「起卦」或直接點擊轉盤開始</span>
+            </div>
+        </div>
+
+        <!-- 右側/下方：卦象解讀卡片區 (佔 5 欄) -->
+        <div class="lg:col-span-5 w-full">
+            
+            <!-- 初始引導狀態卡片 (尚未起卦時顯示) -->
+            <div id="empty-result-card" class="rounded-3xl bg-ink-900/80 border border-gold-500/25 p-6 sm:p-8 text-center shadow-xl backdrop-blur-sm">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-ink-800 border border-gold-500/30 flex items-center justify-center text-3xl text-gold-400 font-serif shadow-inner">
+                    ䷀
+                </div>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-gold-300 mb-2">心誠則靈 · 靜候天機</h2>
+                <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                    《易經》六十四卦蘊含宇宙萬物變化之理。當您面臨抉擇、迷惘或難以預測的局勢時，不妨藉由此羅盤隨機起卦，從卦象的「進、退、守、變」中獲得啟發與方向。
+                </p>
+                <div class="grid grid-cols-2 gap-3 text-left text-xs">
+                    <div class="p-3.5 rounded-2xl bg-ink-950/70 border border-white/5">
+                        <div class="text-gold-400 font-bold mb-1">✦ 1. 聚焦一念</div>
+                        <p class="text-gray-400">每次起卦專注於單一問題，避免同一件事反覆重測。</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-ink-950/70 border border-white/5">
+                        <div class="text-jade-400 font-bold mb-1">✦ 2. 觀象決斷</div>
+                        <p class="text-gray-400">轉盤停下後，結合卦辭精要與行動指南做出決策。</p>
+                    </div>
+                </div>
+                <button onclick="openAllHexagramsModal()" class="mt-6 w-full py-2.5 px-4 rounded-xl border border-gold-500/30 text-gold-400 hover:bg-gold-500/10 text-xs sm:text-sm transition-colors flex items-center justify-center space-x-1.5">
+                    <span>📖 瀏覽全六十四卦速查典籍</span>
+                </button>
+            </div>
+
+            <!-- 占卜結果解讀卡片 (起卦完成後顯示) -->
+            <div id="result-card" class="hidden rounded-3xl bg-gradient-to-b from-ink-800/95 to-ink-900/95 border border-gold-500/40 p-6 sm:p-7 shadow-2xl backdrop-blur-md transition-all duration-500">
+                
+                <!-- 頂部：問題回顧 (若有輸入) -->
+                <div id="result-question-box" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-ink-950/80 border-l-2 border-gold-400 text-xs sm:text-sm text-gray-300">
+                    <span class="text-gold-400 font-medium">所問之事：</span>
+                    <span id="result-question-text"></span>
+                </div>
+
+                <!-- 卦象核心標頭 -->
+                <div class="flex items-start justify-between border-b border-gold-500/20 pb-5">
+                    <div class="flex items-center space-x-4">
+                        <!-- 巨幅 Unicode 卦象符號 -->
+                        <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl bg-ink-950 border border-gold-500/40 flex items-center justify-center shadow-inner shrink-0">
+                            <span id="res-symbol" class="text-5xl sm:text-6xl text-gold-300 hex-symbol-glow leading-none select-all">䷀</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span id="res-number" class="text-xs font-medium px-2 py-0.5 rounded bg-gold-500/15 text-gold-300 border border-gold-500/30">第 1 卦</span>
+                                <span id="res-trigrams" class="text-xs text-gray-400">乾上乾下</span>
+                            </div>
+                            <h2 id="res-name" class="font-serif text-2xl sm:text-3xl font-black text-white tracking-wide">乾為天</h2>
+                            <p id="res-nature" class="text-xs text-gold-400/90 mt-1">剛健中正 · 自強不息</p>
+                        </div>
+                    </div>
+
+                    <!-- 吉凶傾向標籤 -->
+                    <div class="flex flex-col items-end">
+                        <span id="res-luck-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wider shadow-sm">
+                            大吉
+                        </span>
+                        <span id="res-stance-badge" class="mt-2 text-xs font-serif px-2.5 py-0.5 rounded-md bg-ink-950 border border-white/10 text-gray-300">
+                            宜：積極進取
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 卦辭與象傳精要 -->
+                <div class="mt-5">
+                    <div class="flex items-center space-x-2 text-xs font-bold text-gold-400 uppercase tracking-wider mb-2">
+                        <span>❖ 卦辭與象傳精要</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-ink-950/70 border border-white/5 space-y-2">
+                        <p id="res-classic" class="font-serif text-sm sm:text-base text-gold-200 leading-relaxed">
+                            「元亨利貞。天行健，君子以自強不息。」
+                        </p>
+                        <p id="res-summary" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                            象徵純陽剛健、生機勃勃的開創格局。時機已經成熟，具備充足的能量與條件去推動計畫。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 決斷與行動建議 (核心實用模組) -->
+                <div class="mt-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-jade-400 uppercase tracking-wider">❖ 決斷與行動指南</span>
+                        <span id="res-action-keyword" class="text-xs font-bold px-2 py-0.5 rounded bg-jade-500/20 text-jade-300">果斷行動</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-jade-500/10 to-ink-950/90 border border-jade-500/30">
+                        <p id="res-advice" class="text-sm sm:text-[15px] text-gray-100 leading-relaxed font-normal">
+                            若您正對某項決定猶豫不決，此卦明確指示「宜進不宜退」。只要目標正大光明，請果斷出手把握良機，切忌畏首畏尾錯失先機；但同時需注意避免過度剛愎自用，保持謙遜方能長久。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 底部操作列 -->
+                <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="copyResultText()" class="flex-1 py-2.5 px-4 rounded-xl bg-ink-950 hover:bg-ink-800 border border-gold-500/30 text-gold-300 text-xs sm:text-sm font-medium transition-colors flex items-center justify-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                        <span id="copy-btn-text">複製解讀結果</span>
+                    </button>
+                    <button onclick="startSpin()" class="flex-1 py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-ink-950 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center space-x-1.5 shadow-gold-glow">
+                        <span>↻ 再起一卦</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 歷史占卜紀錄側邊抽屜 -->
+    <div id="history-backdrop" onclick="toggleHistoryDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="history-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-ink-900 border-l border-gold-500/30 z-50 transform translate-x-full drawer-transition flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-gold-500/20 flex items-center justify-between bg-ink-950">
+            <div class="flex items-center space-x-2">
+                <span class="text-gold-400 text-lg">📜</span>
+                <h3 class="font-serif font-bold text-lg text-gold-300">歷史占卜紀錄</h3>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="clearHistory()" class="text-xs text-gray-400 hover:text-cinnabar-500 px-2 py-1 rounded transition-colors">清空紀錄</button>
+                <button onclick="toggleHistoryDrawer()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-800">✕</button>
+            </div>
+        </div>
+        <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- 動態插入歷史紀錄項目 -->
+        </div>
+    </aside>
+
+    <!-- 全六十四卦速查典籍彈窗 -->
+    <div id="encyclopedia-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-ink-900 border border-gold-500/40 rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-gold-500/20 flex items-center justify-between bg-ink-950">
+                <div>
+                    <h3 class="font-serif font-bold text-xl text-gold-300">周易六十四卦總覽</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">點擊任意卦象可直接查看其白話解讀與決斷建議</p>
+                </div>
+                <button onclick="closeAllHexagramsModal()" class="w-8 h-8 rounded-full bg-ink-800 text-gray-400 hover:text-white flex items-center justify-center">✕</button>
+            </div>
+            <div class="p-4 bg-ink-950/50 border-b border-white/5">
+                <input type="text" id="hex-search-input" oninput="filterHexagrams(this.value)" placeholder="搜尋卦名、卦序或吉凶（例如：乾、泰、大吉、需謹慎...）" 
+                    class="w-full px-4 py-2 rounded-xl bg-ink-900 border border-gold-500/30 text-sm text-gray-200 focus:outline-none focus:border-gold-400">
+            </div>
+            <div id="encyclopedia-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <!-- 動態生成 64 卦卡片 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 輕量提示 Toast -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-ink-800 border border-gold-400 text-gold-200 text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+        提示訊息
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 周易完整六十四卦資料庫 (按通行本 1~64 卦序排列，附精準 Unicode 卦象與白話決斷解讀)
+         * ============================================================================
+         */
+        const HEXAGRAMS_64 = [
+            { id: 1, name: "乾為天", short: "乾", symbol: "䷀", trigrams: "乾上乾下", luck: "大吉", stance: "積極進取", keyword: "果斷開創", nature: "剛健中正 · 自強不息", classic: "「元亨利貞。天行健，君子以自強不息。」", summary: "純陽至健之象，萬物資始，能量充沛，具備開創新局的強大動能。", advice: "【宜進】時機已然成熟，大膽放手去做！若你正在猶豫是否啟動計畫、表白或爭取機會，請果斷行動，切勿畏縮。唯須注意保持謙遜，切忌剛愎自用。" },
+            { id: 2, name: "坤為地", short: "坤", symbol: "䷁", trigrams: "坤上坤下", luck: "大吉", stance: "順勢承載", keyword: "以柔克剛", nature: "厚德載物 · 順勢而為", classic: "「元亨，利牝馬之貞。地勢坤，君子以厚德載物。」", summary: "純陰至順之象，如大地般包容萬物，適合配合、輔佐與穩健累積。", advice: "【宜守與從】不宜強出頭主導，適合跟隨團隊、聽取前輩或夥伴的意見。以柔順、包容的態度處理眼前難題，順應大勢自然水到渠成。" },
+            { id: 3, name: "水雷屯", short: "屯", symbol: "䷂", trigrams: "坎上震下", luck: "小凶", stance: "蓄勢待發", keyword: "步步為營", nature: "萬事起頭難 · 雷雨交加", classic: "「元亨利貞，勿用有攸往，利建侯。」", summary: "草木初生破土之象，新局剛起步充滿變數與阻力，切忌盲目冒進。", advice: "【宜緩不宜急】眼前情況尚未明朗，不可輕舉妄動或做重大投資。先打好基礎、尋求貴人或夥伴協助，耐心等待局勢沉澱。" },
+            { id: 4, name: "山水蒙", short: "蒙", symbol: "䷃", trigrams: "艮上坎下", luck: "平", stance: "虛心求教", keyword: "啟蒙解惑", nature: "山下出泉 · 迷霧待開", classic: "「亨。匪我求童蒙，童蒙求我。」", summary: "山下有泉水初湧，方向未明，正處於需要學習、請教與釐清資訊的階段。", advice: "【宜問不宜斷】你對這件事的資訊掌握還不夠全面。先別急著下定論，去請教有經驗的專家或長輩，把盲點釐清後再做決定。" },
+            { id: 5, name: "水天需", short: "需", symbol: "䷄", trigrams: "坎上乾下", luck: "中吉", stance: "耐心等待", keyword: "靜候良機", nature: "雲上於天 · 飲食宴樂", classic: "「有孚，光亨，貞吉。利涉大川。」", summary: "雲氣聚集於天，降雨在即，實力已具但時機未到，需沉住氣等待。", advice: "【宜等】強求無益，時機一到自然成功。現在最好的決策就是「按兵不動」，把精力放在充實自己與調整身心，靜待最佳時機點。" },
+            { id: 6, name: "天水訟", short: "訟", symbol: "䷅", trigrams: "乾上坎下", luck: "小凶", stance: "退讓和解", keyword: "止爭避禍", nature: "天水違行 · 事與願違", classic: "「有孚窒惕，中吉，終凶。利見大人，不利涉大川。」", summary: "天向上行、水向下流，意見相左、易生口角與利益糾紛之象。", advice: "【宜退】若涉及爭執、官司或硬碰硬的對抗，退一步海闊天空。切勿意氣用事爭到底，即使贏了也會兩敗俱傷，尋求公正第三方調解為佳。" },
+            { id: 7, name: "地水師", short: "師", symbol: "䷆", trigrams: "坤上坎下", luck: "平", stance: "嚴明紀律", keyword: "統籌帷幄", nature: "地中有水 · 師出有名", classic: "「貞，丈人吉，無咎。」", summary: "寓兵於農、整軍待發之象，面臨競爭或硬仗，需要高度自律與專業領導。", advice: "【宜整頓】必須有明確的計畫與嚴格的執行力才能過關。確保你的動機正當，並尋求德高望重或專業能力強的人來帶領大局。" },
+            { id: 8, name: "水地比", short: "比", symbol: "䷇", trigrams: "坎上坤下", luck: "大吉", stance: "親善合作", keyword: "結盟互助", nature: "地上有水 · 親密無間", classic: "「吉。原筮元永貞，無咎。不寧方來，後夫凶。」", summary: "水潤大地、彼此相依之象，人際和諧，適合尋求合作與建立聯盟。", advice: "【宜合】單打獨鬥不如攜手合作！積極與他人溝通、加入團隊或主動釋出善意，但要趁早行動，莫等別人都站好位置才猶豫加入。" },
+            { id: 9, name: "風天小畜", short: "小畜", symbol: "䷈", trigrams: "巽上乾下", luck: "平", stance: "小步累積", keyword: "密雲不雨", nature: "風行天上 · 積少成多", classic: "「亨。密雲不雨，自我西郊。」", summary: "烏雲密布卻尚未下雨，力量仍在積蓄中，只適合做小規模嘗試。", advice: "【宜小不宜大】大環境條件尚未完全成熟，不可一次梭哈或做劇烈變動。從細節著手微調，默默累積籌碼與實力。" },
+            { id: 10, name: "天澤履", short: "履", symbol: "䷉", trigrams: "乾上兌下", luck: "中吉", stance: "謹慎行事", keyword: "如履虎尾", nature: "上天下澤 · 禮節為先", classic: "「履虎尾，不咥人，亨。」", summary: "如同踩在老虎尾巴上，雖有風險但只要謹守分寸與禮節，便能化險為夷。", advice: "【宜慎】這件事伴隨一定風險或高難度，可以去挑戰，但每一步都必須規規矩矩、合乎情理法，保持低調禮貌就能安全過關。" },
+            { id: 11, name: "地天泰", short: "泰", symbol: "䷊", trigrams: "坤上乾下", luck: "大吉", stance: "乘勝追擊", keyword: "三陽開泰", nature: "天地交泰 · 萬事亨通", classic: "「小往大來，吉亨。」", summary: "天氣下降、地氣上升，陰陽交融，上下溝通順暢，是極佳的順遂之卦。", advice: "【大膽前行】這是難得的好時機！付出少而收穫多，無論是感情、事業或新計畫，請充滿信心地推進，把握當下的黃金期。" },
+            { id: 12, name: "天地否", short: "否", symbol: "䷋", trigrams: "乾上坤下", luck: "凶", stance: "收斂保身", keyword: "閉塞不通", nature: "天地不交 · 溝通阻滯", classic: "「否之匪人，不利君子貞，大往小來。」", summary: "天氣上升、地氣下沉，彼此背道而馳，溝通失靈、小人當道之閉塞時期。", advice: "【堅決退守】目前大環境不利，切勿強行推進或與人爭辯。把重心拉回內部修養，韜光養晦、保護好現有資源，靜待物極必反。" },
+            { id: 13, name: "天火同人", short: "同人", symbol: "䷌", trigrams: "乾上離下", luck: "大吉", stance: "廣結善緣", keyword: "志同道合", nature: "天與火同 · 開放共享", classic: "「同人于野，亨。利涉大川，利君子貞。」", summary: "光明普照、眾志成城之象，放下私心與偏見，能凝聚強大的團隊力量。", advice: "【宜公開合作】不要閉門造車，把你的想法攤在陽光下與志同道合的人分享。越是無私、開放地尋求共識，越能克服眼前的難關。" },
+            { id: 14, name: "火天大有", short: "大有", symbol: "䷍", trigrams: "離上乾下", luck: "大吉", stance: "順勢拓展", keyword: "豐盛圓滿", nature: "火在天上 · 普照萬物", classic: "「元亨。」", summary: "太陽高掛中天、光芒萬丈，資源豐沛、聲望與收穫皆達高峰之象。", advice: "【積極把握】運勢極旺，資源與貴人都在你這邊。大膽承擔責任、展現才華，同時記得居安思危、樂善好施，福報將更長久。" },
+            { id: 15, name: "地山謙", short: "謙", symbol: "䷎", trigrams: "坤上艮下", luck: "大吉", stance: "謙遜低調", keyword: "謙受益", nature: "地中有山 · 內高外低", classic: "「亨，君子有終。」", summary: "高山藏於地下，有實力卻不張揚，是易經六十四卦中最穩健吉利的一卦。", advice: "【以退為進】姿態放低、禮貌待人，把功勞分給別人，反而能讓你獲得最大利益。無論做什麼決定，秉持「謙虛務實」必定有好結果。" },
+            { id: 16, name: "雷地豫", short: "豫", symbol: "䷏", trigrams: "震上坤下", luck: "中吉", stance: "順勢而動", keyword: "未雨綢繆", nature: "雷出地奮 · 欣欣向榮", classic: "「利建侯行師。」", summary: "春雷驚醒大地，萬物充滿喜悅與活力，適合順應人心發起行動。", advice: "【宜動】順應大家的期待去推動事情，會得到熱烈響應。但要注意在順境與歡樂中保持警覺，切勿過度沉迷安逸而鬆懈。" },
+            { id: 17, name: "澤雷隨", short: "隨", symbol: "䷐", trigrams: "兌上震下", luck: "中吉", stance: "靈活應變", keyword: "隨機應變", nature: "澤中有雷 · 隨遇而安", classic: "「元亨利貞，無咎。」", summary: "順應時勢與環境變化而調整步伐，不固執己見，自然無往不利。", advice: "【宜變通】不要死守原本的計畫！觀察周遭局勢的風向，順著潮流與他人的節奏走，靈活調整策略就能輕鬆過關。" },
+            { id: 18, name: "山風蠱", short: "蠱", symbol: "䷑", trigrams: "艮上巽下", luck: "需謹慎", stance: "大刀闊斧", keyword: "除舊布新", nature: "山下有風 · 積弊已深", classic: "「元亨，利涉大川。先甲三日，後甲三日。」", summary: "器皿久置生蟲，象徵長期累積的舊問題、壞習慣或制度腐敗已到非改不可的地步。", advice: "【必須改革】不能再拖延或粉飾太平了！鼓起勇氣面對核心問題，徹底整頓、砍掉重練，只要痛定思痛去改革，就能迎來新生。" },
+            { id: 19, name: "地澤臨", short: "臨", symbol: "䷒", trigrams: "坤上兌下", luck: "大吉", stance: "主動出擊", keyword: "親力親為", nature: "澤上有地 · 居高臨下", classic: "「元亨利貞。至于八月有凶。」", summary: "陽氣漸長、親臨現場督導之象，氣勢正盛，適合主動介入並掌握主導權。", advice: "【宜進】事必躬親、主動出擊會有極佳成效。趁著現在氣勢正旺趕緊落實計畫，但心裡要有居安思危的準備，避免盛極而衰。" },
+            { id: 20, name: "風地觀", short: "觀", symbol: "䷓", trigrams: "巽上坤下", luck: "平", stance: "冷靜觀察", keyword: "審時度勢", nature: "風行地上 · 遍覽全局", classic: "「盥而不薦，有孚顒若。」", summary: "如風吹拂大地般全面審視，此時不宜急著表態或出手，重在觀察與省思。", advice: "【宜觀望】先當個冷靜的旁觀者，把整件事的來龍去脈與各方動機看清楚再說。現在出手還太早，多看少做最明智。" },
+            { id: 21, name: "火雷噬嗑", short: "噬嗑", symbol: "䷔", trigrams: "離上震下", luck: "中吉", stance: "果斷排除", keyword: "明快決斷", nature: "雷電交作 · 咬碎阻礙", classic: "「亨。利用獄。」", summary: "口中有物阻礙，必須用力咬斷才能合攏，象徵遇到絆腳石需果斷清除。", advice: "【快刀斬亂麻】這件事卡關是因為有明確的障礙或小人作梗。不要再姑息養奸，拿出魄力與原則把問題徹底解決，之後就會順暢。" },
+            { id: 22, name: "山火賁", short: "賁", symbol: "䷕", trigrams: "艮上離下", luck: "中吉", stance: "適度修飾", keyword: "重質不重華", nature: "山下有火 · 文飾之美", classic: "「亨。小利有攸往。」", summary: "夕陽餘暉映照山林，景色優美，適合包裝、美化形象與處理小規模事務。", advice: "【宜小事】重視外在禮節、簡報包裝或形象提升會帶來加分，但切記「本質」比外表更重要，不可只做表面功夫而忽略實質內容。" },
+            { id: 23, name: "山地剝", short: "剝", symbol: "䷖", trigrams: "艮上坤下", luck: "凶", stance: "順勢止損", keyword: "韜光養晦", nature: "山附於地 · 根基受損", classic: "「不利有攸往。」", summary: "陰氣極盛、陽氣僅存一線，如山體受侵蝕剝落，舊有結構正在瓦解。", advice: "【切忌盲動】現在不是擴張或硬撐的時候！該放手的就要果斷止損，把資源與精力收回來保護核心根本，耐心熬過這段低潮期。" },
+            { id: 24, name: "地雷復", short: "復", symbol: "䷗", trigrams: "坤上震下", luck: "大吉", stance: "重新出發", keyword: "一元復始", nature: "雷在地中 · 生機重現", classic: "「亨。出入無疾，朋來無咎。反復其道，七日來復，利有攸往。」", summary: "冬至一陽生，黑暗已到盡頭，光明與生機正從地底重新萌芽。", advice: "【轉機已現】低潮已經過去，新的循環開始了！適合重新啟動計畫、修正過去的錯誤並再次出發，一步一腳印往前走就會越來越好。" },
+            { id: 25, name: "天雷無妄", short: "無妄", symbol: "䷘", trigrams: "乾上震下", luck: "需謹慎", stance: "守正無私", keyword: "順應自然", nature: "天下雷行 · 莫起妄念", classic: "「元亨利貞。其匪正有眚，不利有攸往。」", summary: "順應天道自然而行，不可心存僥倖或投機取巧，否則易招致無妄之災。", advice: "【宜守正】問心無愧、腳踏實地去做就沒問題；但如果你心裡有一絲投機、貪心或不切實際的幻想，請立刻打消念頭，安分守己為上。" },
+            { id: 26, name: "山天大畜", short: "大畜", symbol: "䷙", trigrams: "艮上乾下", luck: "大吉", stance: "厚積薄發", keyword: "蘊蓄實力", nature: "天在山中 · 涵養能量", classic: "「利貞，不家食吉，利涉大川。」", summary: "山中蘊藏巨大能量，經過長期的學習與資源累積，已具備成大事的底氣。", advice: "【宜進取】你已經累積足夠的實力了！不要再躲在舒適圈裡，勇敢走出去承接更大的挑戰，現在正是發揮所長、成就一番事業的好時機。" },
+            { id: 27, name: "山雷頤", short: "頤", symbol: "䷚", trigrams: "艮上震下", luck: "中吉", stance: "謹言慎行", keyword: "修身養性", nature: "山下有雷 · 禍從口出", classic: "「貞吉。觀頤，自求口實。」", summary: "上下兩陽爻如嘴唇，中間四陰爻如牙齒，象徵飲食、言語與自我修養。", advice: "【管好嘴巴與慾望】說話前務必三思，避免口舌是非；同時檢視自己的生活作息與財務收支，靠自己的雙手踏實謀生，切勿依賴他人施捨。" },
+            { id: 28, name: "澤風大過", short: "大過", symbol: "䷛", trigrams: "兌上巽下", luck: "小凶", stance: "果斷減壓", keyword: "棟樑過重", nature: "澤滅木 · 負荷過載", classic: "「棟撓，利有攸往，亨。」", summary: "大水淹沒樹木、屋樑因承受過重壓力而彎曲，象徵事情已超出負荷極限。", advice: "【必須改變現狀】你現在背負的壓力或風險太大了，再硬撐下去會出問題！需要採取非常手段果斷減負、重新分配資源，才能化危機為轉機。" },
+            { id: 29, name: "坎為水", short: "坎", symbol: "䷜", trigrams: "坎上坎下", luck: "凶", stance: "沉著應戰", keyword: "重重險阻", nature: "水洊至 · 習坎心亨", classic: "「習坎，有孚，維心亨，行有尚。」", summary: "重重深淵與水流，象徵接二連三的考驗與困難，需要極大的定力與誠信。", advice: "【穩住陣腳】眼前確實充滿挑戰與變數，驚慌失措只會陷得更深。保持內心平靜與誠信原則，像水流一樣遇到障礙就繞道而行，終能走出困境。" },
+            { id: 30, name: "離為火", short: "離", symbol: "䷝", trigrams: "離上離下", luck: "中吉", stance: "明察秋毫", keyword: "附麗光明", nature: "明兩作 · 智慧照耀", classic: "「利貞，亨。畜牝牛，吉。」", summary: "雙重火焰光明照耀，代表智慧、熱情與文化，但火需依附木柴才能燃燒。", advice: "【保持理性與柔順】用你的智慧與洞察力看清局勢，但切忌脾氣暴躁或過度衝動。依附於正當的團隊或原則之下，保持溫和柔順就能大放異彩。" },
+            { id: 31, name: "澤山咸", short: "咸", symbol: "䷞", trigrams: "兌上艮下", luck: "大吉", stance: "真誠感應", keyword: "心有靈犀", nature: "山上有澤 · 彼此感通", classic: "「亨，利貞，取女吉。」", summary: "山澤通氣、男女相感之象，代表真摯的情感交流、直覺敏銳與良好的互動。", advice: "【相信直覺、真誠互動】如果是問感情、合作或人際關係，這是極佳的吉卦！敞開心扉真誠溝通，順從你內心最純粹的直覺去回應對方。" },
+            { id: 32, name: "雷風恆", short: "恆", symbol: "䷟", trigrams: "震上巽下", luck: "中吉", stance: "持之以恆", keyword: "堅守初心", nature: "雷風相與 · 久於其道", classic: "「亨，無咎，利貞，利有攸往。」", summary: "雷與風相輔相成、長久運行，象徵穩定、規律與堅持不懈的長期主義。", advice: "【宜守常】不要輕易改變初衷或半途而廢！這件事需要時間發酵，只要方向正確，按照既定的步調持續耕耘，時間會給你豐厚的回報。" },
+            { id: 33, name: "天山遯", short: "遯", symbol: "䷠", trigrams: "乾上艮下", luck: "小凶", stance: "明哲保身", keyword: "適時抽身", nature: "天下有山 · 退避隱遁", classic: "「亨，小利貞。」", summary: "陰氣漸長逼近陽氣，君子見機而作、主動退避，不是失敗而是高明的戰略撤退。", advice: "【宜退】察覺苗頭不對就趕快抽身！現在硬碰硬毫無勝算，保全實力、離開是非之地才是最聰明的選擇，留得青山在，不怕沒柴燒。" },
+            { id: 34, name: "雷天大壯", short: "大壯", symbol: "䷡", trigrams: "震上乾下", luck: "中吉", stance: "克制衝動", keyword: "盛極防驕", nature: "雷在天上 · 聲勢浩大", classic: "「利貞。」", summary: "雷聲震動天際、陽氣強盛，氣勢如虹但容易因力量過大而魯莽行事。", advice: "【慎用力量】你現在很有底氣與優勢，但千萬不要恃強凌弱或衝動暴走！把力量用在正道上，懂得適時踩煞車，才能避免樂極生悲。" },
+            { id: 35, name: "火地晉", short: "晉", symbol: "䷢", trigrams: "離上坤下", luck: "大吉", stance: "大步晉升", keyword: "旭日東昇", nature: "明出地上 · 步步高升", classic: "「康侯用錫馬蕃庶，晝日三接。」", summary: "太陽從大地升起，光明普照，象徵事業晉升、獲得賞識與順暢發展。", advice: "【大膽表現】運勢正處於上升通道！積極展現你的能力與成果，容易獲得上司、長輩或客戶的賞識與提拔，是爭取權益的好時機。" },
+            { id: 36, name: "地火明夷", short: "明夷", symbol: "䷣", trigrams: "坤上離下", luck: "凶", stance: "韜光養晦", keyword: "內明外晦", nature: "明入地中 · 光明受損", classic: "「利艱貞。」", summary: "太陽沉入地底，環境黑暗艱難，賢才遭受壓抑或誤解之象。", advice: "【低調隱忍】眼前處境對你不利，切忌鋒芒畢露！把你的聰明才智藏起來，外表保持順從與低調，默默忍耐度過這段黑暗期。" },
+            { id: 37, name: "風火家人", short: "家人", symbol: "䷤", trigrams: "巽上離下", luck: "中吉", stance: "安頓內部", keyword: "齊家治國", nature: "風自火出 · 內部和諧", classic: "「利女貞。」", summary: "風從火中生出，象徵家庭倫理、內部團隊秩序與各司其職的安定感。", advice: "【先安內】先把家裡的事情、內部團隊的溝通或自己的身心狀態安頓好。內部穩固和諧了，外面的困難自然迎刃而解。" },
+            { id: 38, name: "火澤睽", short: "睽", symbol: "䷥", trigrams: "離上兌下", luck: "小凶", stance: "求同存異", keyword: "異中求同", nature: "上火下澤 · 意見分歧", classic: "「小事吉。」", summary: "火苗向上、澤水向下，彼此背離，代表誤會、意見不合與立場對立。", advice: "【宜小事、重溝通】目前各方立場分歧，不宜強推重大合作。試著站在對方角度思考，先處理小細節、化解誤會，尊重彼此的差異。" },
+            { id: 39, name: "水山蹇", short: "蹇", symbol: "䷦", trigrams: "坎上艮下", luck: "凶", stance: "止步省思", keyword: "前有險阻", nature: "山上有水 · 寸步難行", classic: "「利西南，不利東北；利見大人，貞吉。」", summary: "前面是深水、後面是高山，進退兩難、阻礙重重之象。", advice: "【切勿硬闖】前方道路險阻重重，硬往前衝只會受困。立刻停下腳步自我檢討，尋求貴人指點或換一條平緩的路線繞道而行。" },
+            { id: 40, name: "雷水解", short: "解", symbol: "䷧", trigrams: "震上坎下", luck: "大吉", stance: "迅速行動", keyword: "危機解除", nature: "雷雨作 · 冰消雪融", classic: "「利西南。無所往，其來復吉。有攸往，夙吉。」", summary: "春雷響起、甘霖降下，長期困擾的危機與壓力終於獲得紓解。", advice: "【宜速戰速決】困難已經過去了！如果沒事就趕快回歸正常生活休養生息；如果有想做的事，請趁早快速行動，不要拖泥帶水。" },
+            { id: 41, name: "山澤損", short: "損", symbol: "䷨", trigrams: "艮上兌下", luck: "平", stance: "捨得放下", keyword: "先損後益", nature: "山下有澤 · 減損慾望", classic: "「有孚，元吉，無咎，可貞，利有攸往。」", summary: "減損下方以增益上方，象徵暫時的付出、精簡開支或克制私慾。", advice: "【捨得】現在需要你先付出、讓利或做「減法」（減少不必要的執著與開銷）。眼前的吃虧或付出不是損失，未來會以另一種形式加倍奉還。" },
+            { id: 42, name: "風雷益", short: "益", symbol: "䷩", trigrams: "巽上震下", luck: "大吉", stance: "果斷推進", keyword: "損上益下", nature: "風雷激盪 · 增益成長", classic: "「利有攸往，利涉大川。」", summary: "風助雷勢、雷助風威，彼此增益，資源向下流動，是極具成長動能的吉卦。", advice: "【大膽進取】天時地利人和皆備！現在做決定、投資自己或推動新專案都會獲得顯著成長，請毫不猶豫地跨出這一步。" },
+            { id: 43, name: "澤天夬", short: "夬", symbol: "䷪", trigrams: "兌上乾下", luck: "中吉", stance: "當機立斷", keyword: "決斷除弊", nature: "澤上於天 · 決堤而出", classic: "「揚于王庭，孚號，有厲。告自邑，不利即戎，利有攸往。」", summary: "五陽決一陰，大勢已定，需要公開、果斷地做出最終決斷與切割。", advice: "【不可再猶豫】是時候做個了斷了！把問題攤開來說清楚，果斷捨棄不合適的人事物。但注意方法要理直氣和，避免用暴力或極端手段。" },
+            { id: 44, name: "天風姤", short: "姤", symbol: "䷫", trigrams: "乾上巽下", luck: "小凶", stance: "防微杜漸", keyword: "不期而遇", nature: "天下有風 · 一陰始生", classic: "「女壯，勿用取女。」", summary: "風吹遍天下、不期而遇之象，看似偶然的機會或誘惑背後，可能暗藏隱患。", advice: "【保持警覺】突如其來的誘惑、新認識的人或看似美好的捷徑，先別急著全盤接受！多觀察其背後的真實動機，小心因小失大。" },
+            { id: 45, name: "澤地萃", short: "萃", symbol: "䷬", trigrams: "兌上坤下", luck: "大吉", stance: "凝聚人心", keyword: "群英薈萃", nature: "澤上於地 · 人才聚集", classic: "「亨。王假有廟，利見大人，亨，利貞。用大牲吉，利有攸往。」", summary: "水聚成澤，象徵人才、資金與資源高度聚集，適合舉辦活動或擴大格局。", advice: "【宜聚眾成事】不要單打獨鬥，積極參與聚會、整合資源或組建團隊。人多力量大，同時要注意防範人多嘴雜帶來的突發狀況。" },
+            { id: 46, name: "地風升", short: "升", symbol: "䷭", trigrams: "坤上巽下", luck: "大吉", stance: "穩步向上", keyword: "積小成大", nature: "地中生木 · 循序漸進", classic: "「元亨，用見大人，勿恤，南征吉。」", summary: "種子在泥土中生根發芽、向上生長，象徵事業與能力正穩健地往上攀升。", advice: "【放手去做】不必過度擔憂！只要按部就班、腳踏實地往前走，就會得到貴人提拔與穩定的成長，是一個充滿希望的上升卦。" },
+            { id: 47, name: "澤水困", short: "困", symbol: "䷮", trigrams: "兌上坎下", luck: "凶", stance: "堅守信念", keyword: "窮則思變", nature: "澤無水 · 資源枯竭", classic: "「亨，貞，大人吉，無咎。有言不信。」", summary: "水漏在沼澤之下導致乾涸，象徵資金短缺、孤立無援、說話沒人信的困境。", advice: "【少說多做、靜守待變】現在解釋再多也沒用，不如保持沉默、節約資源。把這段困境當作磨練心志的考驗，守住底線就能迎來轉機。" },
+            { id: 48, name: "水風井", short: "井", symbol: "䷯", trigrams: "坎上巽下", luck: "中吉", stance: "深耕本業", keyword: "源源不絕", nature: "木上有水 · 養民不窮", classic: "「改邑不改井，無喪無得，往來井井。」", summary: "村莊會搬遷但水井不會移動，象徵不變的原則、專業技能與穩定的服務價值。", advice: "【專注核心價值】不要頻繁跳槽或見異思遷！把你原本擅長的專業技能打磨到極致，成為別人離不開的「水井」，成功自然水到渠成。" },
+            { id: 49, name: "澤火革", short: "革", symbol: "䷰", trigrams: "兌上離下", luck: "中吉", stance: "徹底變革", keyword: "破舊立新", nature: "澤中有火 · 水火相息", classic: "「己日乃孚，元亨利貞，悔亡。」", summary: "水火相激引發劇烈變化，舊模式已走到盡頭，唯有徹底革新才能開創新局。", advice: "【宜變】如果你正猶豫要不要換跑道、改變做法或結束舊關係，這卦支持你「改變」！只要準備充分、時機成熟，大膽革新必能成功。" },
+            { id: 50, name: "火風鼎", short: "鼎", symbol: "䷱", trigrams: "離上巽下", luck: "大吉", stance: "穩重圖新", keyword: "革故鼎新", nature: "木上有火 · 烹飪養賢", classic: "「元吉，亨。」", summary: "三足鼎立、穩重端正，承接變革之後的新秩序與豐盛成果，象徵大吉大利。", advice: "【大吉之象】基礎穩固、資源到位，是開展新事業、建立新合作或做出重大承諾的絕佳時機，保持穩重誠信就能收穫滿滿。" },
+            { id: 51, name: "震為雷", short: "震", symbol: "䷲", trigrams: "震上震下", luck: "平", stance: "處變不驚", keyword: "雷霆萬鈞", nature: "洊雷震 · 恐懼致福", classic: "「亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。」", summary: "接連不斷的雷聲令人震驚，象徵突如其來的變故或震撼消息，考驗臨危不亂的定力。", advice: "【穩住心神】可能會遇到讓你嚇一跳的突發事件，但其實「雷聲大雨點小」，並無實質傷害。只要你不慌亂、守住本分，反而能因禍得福。" },
+            { id: 52, name: "艮為山", short: "艮", symbol: "䷳", trigrams: "艮上艮下", luck: "平", stance: "適可而止", keyword: "知止不殆", nature: "兼山艮 · 穩如泰山", classic: "「艮其背，不獲其身，行其庭，不見其人，無咎。」", summary: "兩山重疊、靜止不動之象，告訴我們「該停的時候就停下來」的智慧。", advice: "【宜靜不宜動】不要再執著或往前追了！現在最明智的決定就是「停止」——停止內耗、停止擴張、讓心靜下來，退一步反而無咎。" },
+            { id: 53, name: "風山漸", short: "漸", symbol: "䷴", trigrams: "巽上艮下", luck: "大吉", stance: "循序漸進", keyword: "水到渠成", nature: "山上有木 · 穩健成長", classic: "「女歸吉，利貞。」", summary: "高山上的樹木慢慢長大，如大雁南飛般有序而穩健，象徵步步高升且根基扎實。", advice: "【切忌急躁】這件事會成功，但不能走捷徑！按照正常的程序與步驟一步一步來，只要保持耐心不躁進，最終一定會有圓滿結果。" },
+            { id: 54, name: "雷澤歸妹", short: "歸妹", symbol: "䷵", trigrams: "震上兌下", luck: "小凶", stance: "三思後行", keyword: "防範衝動", nature: "澤上有雷 · 情動失序", classic: "「征凶，無攸利。」", summary: "因一時衝動或情感驅使而草率結合，忽略了長遠規劃與現實條件。", advice: "【暫緩決定】你現在的念頭可能帶有一時衝動或盲目跟風的成分！千萬別急著簽約、承諾或做重大改變，冷靜評估現實條件再說。" },
+            { id: 55, name: "雷火豐", short: "豐", symbol: "䷶", trigrams: "震上離下", luck: "大吉", stance: "把握巔峰", keyword: "盛大豐盈", nature: "雷電皆至 · 日中則昃", classic: "「亨，王假之，勿憂，宜日中。」", summary: "雷電交加、光明與行動力完美結合，事業與收穫達到極盛的巔峰狀態。", advice: "【全力發揮】不必猶豫擔憂，盡情展現你的才華與行動力！但同時要記住「太陽到了正午就會開始西斜」，在最風光時就要為未來做準備。" },
+            { id: 56, name: "火山旅", short: "旅", symbol: "䷷", trigrams: "離上艮下", luck: "平", stance: "低調靈活", keyword: "客居他鄉", nature: "山上有火 · 飄泊不定", classic: "「小亨，旅貞吉。」", summary: "山火蔓延、居無定所之象，象徵出差、變動環境或處於陌生不穩定的狀態。", advice: "【宜小事、守規矩】現在你處於「客場」優勢不在你這邊，切忌高調張揚或與人起衝突。保持低調禮貌、靈活適應環境，處理小事即可。" },
+            { id: 57, name: "巽為風", short: "巽", symbol: "䷸", trigrams: "巽上巽下", luck: "中吉", stance: "溫和滲透", keyword: "無孔不入", nature: "隨風巽 · 順從謙遜", classic: "「小亨，利有攸往，利見大人。」", summary: "和風吹拂、無孔不入，以溫和柔順的方式慢慢影響他人，達成目標。", advice: "【以柔克剛】不要用強硬命令的方式逼迫別人，用耐心溝通、溫和勸說的方式慢慢滲透，同時多請教貴人意見，事情就能順利推進。" },
+            { id: 58, name: "兌為澤", short: "兌", symbol: "䷹", trigrams: "兌上兌下", luck: "大吉", stance: "喜悅溝通", keyword: "和顏悅色", nature: "麗澤兌 · 朋友講習", classic: "「亨，利貞。」", summary: "兩澤相連、彼此滋潤，象徵喜悅、溝通順暢、人際和諧與口才發揮。", advice: "【主動溝通】保持微笑與開放的心態去交流！無論是談判、合作或表達心意，真誠愉悅的溝通態度會為你帶來意想不到的好運。" },
+            { id: 59, name: "風水渙", short: "渙", symbol: "䷺", trigrams: "巽上坎下", luck: "中吉", stance: "化解隔閡", keyword: "春風化雨", nature: "風行水上 · 渙然冰釋", classic: "「亨。王假有廟，利涉大川，利貞。」", summary: "春風吹散水面上的堅冰，象徵長期的誤會、僵局或憂慮開始消散。", advice: "【打破僵局】原本卡住的局面正在鬆動！主動釋出善意、走出封閉的圈子，把精力凝聚在共同目標上，就能順利渡過難關。" },
+            { id: 60, name: "水澤節", short: "節", symbol: "䷻", trigrams: "坎上兌下", luck: "中吉", stance: "適度節制", keyword: "量入為出", nature: "澤上有水 · 節制有度", classic: "「亨。苦節不可貞。」", summary: "沼澤容納水流有其限度，象徵建立規矩、節制慾望與合理分配資源。", advice: "【設定界線】凡事要有節制與原則，不可過度放縱（如過度消費或過度勞累）；但也不要苛刻到讓自己喘不過氣，找到「中庸平衡點」最佳。" },
+            { id: 61, name: "風澤中孚", short: "中孚", symbol: "䷼", trigrams: "巽上兌下", luck: "大吉", stance: "以誠感人", keyword: "誠信立身", nature: "澤上有風 · 誠信感通", classic: "「豚魚吉，利涉大川，利貞。」", summary: "內心虛懷若谷、外在言行一致，真誠的信用連最難溝通的對象都能感動。", advice: "【真誠必勝】不要玩弄心機或話術！拿出你最真誠的態度與信用去面對這件事，誠意能幫你克服一切險阻，贏得最終信任。" },
+            { id: 62, name: "雷山小過", short: "小過", symbol: "䷽", trigrams: "震上艮下", luck: "平", stance: "謹小慎微", keyword: "飛鳥遺音", nature: "山上有雷 · 宜下不宜上", classic: "「亨，利貞。可小事，不可大事。飛鳥遺之音，不宜上宜下，大吉。」", summary: "飛鳥不宜高飛而宜低飛棲息，象徵目前只適合處理日常小事，不宜好高騖遠。", advice: "【宜小不宜大】把目標放低一點、務實一點！現在不適合做重大決策或冒險投資，專注把眼前的細節做好、姿態放低就會平安順利。" },
+            { id: 63, name: "水火既濟", short: "既濟", symbol: "䷾", trigrams: "坎上離下", luck: "中吉", stance: "居安思危", keyword: "大功告成", nature: "水在火上 · 陰陽得位", classic: "「亨，小利貞，初吉終亂。」", summary: "水在火上烹煮食物，陰陽各得其位，象徵事情已經圓滿完成或達到理想狀態。", advice: "【守成防變】事情初期會很順利甚至大功告成，但正因為已經達到頂峰，接下來容易鬆懈而出現混亂。務必做好善後與風險控管！" },
+            { id: 64, name: "火水未濟", short: "未濟", symbol: "䷿", trigrams: "離上坎下", luck: "平", stance: "謹慎收尾", keyword: "生生不息", nature: "火在水上 · 未來可期", classic: "「亨，小狐汔濟，濡其尾，無攸利。」", summary: "火向上炎、水向下潤，尚未交融，象徵事情還沒結束、仍在發展與蛻變中。", advice: "【最後一哩路莫大意】如同小狐狸快要渡河成功卻弄濕了尾巴，事情還差最後一步！千萬別提前開香檳，保持謹慎與耐心，未來充滿無限可能。" }
+        ];
+
+        // 經典八卦（先天/後天八卦核心八純卦，對應 64 卦中的八純卦）
+        const TRIGRAMS_8_IDS = [1, 58, 30, 51, 57, 29, 52, 2]; // 乾、兌、離、震、巽、坎、艮、坤
+
+        /**
+         * ============================================================================
+         * 2. Web Audio API 擬真木魚與古琴撥弦音效合成器
+         * ============================================================================
+         */
+        class ZenAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            // 羅盤轉動卡榫 / 輕敲木魚聲
+            playTick(speedRatio = 1) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    // 模擬清脆溫潤的木質卡榫敲擊聲
+                    osc.type = 'sine';
+                    const baseFreq = 580 + Math.min(speedRatio * 180, 260);
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } catch (e) {
+                    // 忽略音訊自動播放限制錯誤
+                }
+            }
+
+            // 卦象揭曉時的古琴泛音/頌缽共鳴和弦
+            playRevealChord() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    // 中國五聲音階 (宮商角徵羽: C4, D4, E4, G4, A4, C5)
+                    const notes = [261.63, 329.63, 392.00, 523.25];
+                    
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        
+                        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                        const startTime = now + idx * 0.09;
+                        
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        
+                        gain.gain.setValueAtTime(0.001, startTime);
+                        gain.gain.linearRampToValueAtTime(0.14 / (idx * 0.4 + 1), startTime + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 2.2);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(startTime);
+                        osc.stop(startTime + 2.3);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        const audioEngine = new ZenAudioEngine();
+
+        /**
+         * ============================================================================
+         * 3. 應用程式狀態與 Canvas 羅盤轉盤引擎
+         * ============================================================================
+         */
+        let currentMode = 64; // 64 或 8
+        let activeItems = [...HEXAGRAMS_64];
+        let currentRotation = 0; // 弧度
+        let isSpinning = false;
+        let hoveredIndex = -1;
+        let selectedIndex = -1;
+        let historyRecords = [];
+
+        const canvas = document.getElementById('wheel-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        // 色彩配置：玄黑、鎏金、朱砂、玉青交替質感
+        const SECTOR_PALETTE_DARK = ['#13161c', '#191d26', '#101318', '#1d222c'];
+
+        // 切換 64 卦 / 8 卦模式
+        function switchMode(mode) {
+            if (isSpinning || currentMode === mode) return;
+            currentMode = mode;
+            hoveredIndex = -1;
+            selectedIndex = -1;
+
+            // 更新按鈕樣式
+            const btn64 = document.getElementById('mode-64-btn');
+            const btn8 = document.getElementById('mode-8-btn');
+            if (mode === 64) {
+                btn64.className = "px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all bg-gold-500 text-ink-950 shadow-sm";
+                btn8.className = "px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all text-gray-400 hover:text-gold-300";
+                activeItems = [...HEXAGRAMS_64];
+            } else {
+                btn8.className = "px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all bg-gold-500 text-ink-950 shadow-sm";
+                btn64.className = "px-2.5 sm:px-3.5 py-1.5 rounded-lg font-medium transition-all text-gray-400 hover:text-gold-300";
+                activeItems = TRIGRAMS_8_IDS.map(id => HEXAGRAMS_64.find(h => h.id === id));
+            }
+
+            currentRotation = 0;
+            drawWheel();
+            showToast(`已切換至「${mode === 64 ? '全六十四卦' : '經典八卦'}」羅盤模式`);
+        }
+
+        // 音效開關
+        function toggleSound() {
+            audioEngine.enabled = !audioEngine.enabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !audioEngine.enabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', audioEngine.enabled);
+            if (audioEngine.enabled) {
+                audioEngine.playTick(0.8);
+                showToast("音效已開啟");
+            } else {
+                showToast("音效已靜音");
+            }
+        }
+
+        // 響應式調整 Canvas 解析度
+        function resizeCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel();
+        }
+
+        // 繪製精緻新中式羅盤轉盤
+        function drawWheel() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const size = rect.width;
+            if (size <= 0) return;
+
+            const center = size / 2;
+            const outerRadius = center - 2;
+            const innerCoreRadius = size * 0.16; // 中央按鈕遮蓋區
+            const total = activeItems.length;
+            const arc = (Math.PI * 2) / total;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // 1. 繪製每一個卦象扇區
+            for (let i = 0; i < total; i++) {
+                const item = activeItems[i];
+                // 讓第0個扇區預設正對上方 (-Math.PI / 2)
+                const startAngle = currentRotation + i * arc - Math.PI / 2 - arc / 2;
+                const endAngle = startAngle + arc;
+
+                const isHovered = (i === hoveredIndex);
+                const isSelected = (i === selectedIndex);
+
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, outerRadius, startAngle, endAngle);
+                ctx.closePath();
+
+                // 扇區底色與高亮狀態
+                if (isSelected) {
+                    const grad = ctx.createRadialGradient(center, center, innerCoreRadius, center, center, outerRadius);
+                    grad.addColorStop(0, '#4a3610');
+                    grad.addColorStop(0.6, '#8c691c');
+                    grad.addColorStop(1, '#d4af37');
+                    ctx.fillStyle = grad;
+                } else if (isHovered && !isSpinning) {
+                    ctx.fillStyle = '#2a261c';
+                } else {
+                    ctx.fillStyle = SECTOR_PALETTE_DARK[i % SECTOR_PALETTE_DARK.length];
+                }
+                ctx.fill();
+
+                // 扇區金色分隔線
+                ctx.lineWidth = total === 64 ? 0.7 : 1.5;
+                ctx.strokeStyle = isSelected ? '#fff3c4' : 'rgba(212, 175, 55, 0.25)';
+                ctx.stroke();
+
+                // 繪製扇區內的卦象符號與卦名
+                ctx.save();
+                const midAngle = startAngle + arc / 2;
+                ctx.translate(center, center);
+                ctx.rotate(midAngle);
+
+                if (total === 64) {
+                    // 64卦模式：外圈卦符 + 內側直排小字卦名
+                    const symbolRadius = outerRadius * 0.89;
+                    ctx.fillStyle = isSelected ? '#0a0b0d' : (isHovered ? '#f3d999' : '#d4af37');
+                    ctx.font = `${Math.max(11, size * 0.032)}px "Noto Serif TC", serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // 旋轉 90 度讓符號朝向圓心方向閱讀
+                    ctx.save();
+                    ctx.translate(symbolRadius, 0);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillText(item.symbol, 0, 0);
+                    ctx.restore();
+
+                    // 卦名簡稱 (沿半徑方向排列)
+                    const textRadius = outerRadius * 0.67;
+                    ctx.fillStyle = isSelected ? '#0a0b0d' : (isHovered ? '#ffffff' : '#cbd5e1');
+                    ctx.font = `${isSelected ? '700' : '400'} ${Math.max(8, size * 0.021)}px "Noto Serif TC", serif`;
+                    ctx.textAlign = 'right';
+                    ctx.fillText(item.short, outerRadius * 0.79, 0);
+
+                    // 內圈吉凶色點指示
+                    const dotRadius = outerRadius * 0.43;
+                    ctx.beginPath();
+                    ctx.arc(dotRadius, 0, Math.max(1.8, size * 0.0045), 0, Math.PI * 2);
+                    ctx.fillStyle = getLuckDotColor(item.luck);
+                    ctx.fill();
+
+                } else {
+                    // 8卦模式：大號卦符、完整卦名與上下卦標示
+                    ctx.save();
+                    ctx.translate(outerRadius * 0.82, 0);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillStyle = isSelected ? '#0a0b0d' : '#f3d999';
+                    ctx.font = `bold ${size * 0.085}px "Noto Serif TC", serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.symbol, 0, 0);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.translate(outerRadius * 0.58, 0);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillStyle = isSelected ? '#0a0b0d' : '#ffffff';
+                    ctx.font = `bold ${size * 0.042}px "Noto Serif TC", serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.name, 0, 0);
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.translate(outerRadius * 0.43, 0);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillStyle = isSelected ? '#1f2937' : '#9ca3af';
+                    ctx.font = `${size * 0.024}px "Noto Sans TC", sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.nature.split('·')[0].trim(), 0, 0);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            // 2. 繪製羅盤同心圓刻度裝飾環
+            const ringRadii = [outerRadius, outerRadius * 0.81, outerRadius * 0.48, innerCoreRadius + 6];
+            ringRadii.forEach((r, idx) => {
+                ctx.beginPath();
+                ctx.arc(center, center, r, 0, Math.PI * 2);
+                ctx.lineWidth = idx === 0 ? 2.5 : 1;
+                ctx.strokeStyle = idx === 0 ? '#d4af37' : 'rgba(212, 175, 55, 0.32)';
+                ctx.stroke();
+            });
+        }
+
+        function getLuckDotColor(luck) {
+            if (luck.includes('大吉')) return '#e5c06e';
+            if (luck.includes('中吉')) return '#4ea898';
+            if (luck.includes('凶')) return '#c83e37';
+            return '#64748b';
+        }
+
+        /**
+         * ============================================================================
+         * 4. 物理加減速轉盤動畫與指針判定
+         * ============================================================================
+         */
+        function startSpin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            selectedIndex = -1;
+            hoveredIndex = -1;
+
+            // 初始化音效上下文 (需由使用者點擊觸發)
+            audioEngine.init();
+
+            const spinBtn = document.getElementById('spin-btn');
+            const spinTitle = document.getElementById('spin-btn-title');
+            const spinSub = document.getElementById('spin-btn-sub');
+            spinBtn.classList.add('scale-95', 'opacity-90');
+            spinTitle.textContent = '演卦中';
+            spinSub.textContent = '靜心凝神';
+
+            // 隨機目標：至少旋轉 6 到 9 圈 + 隨機角度
+            const total = activeItems.length;
+            const arc = (Math.PI * 2) / total;
+            const targetIdx = Math.floor(Math.random() * total);
+            
+            // 計算讓 targetIdx 精準停在正上方指針處的目標角度
+            const extraSpins = (6 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+            // 加上扇區內的微幅隨機偏移 (±35% 扇區寬度)，更自然真實
+            const jitter = (Math.random() - 0.5) * arc * 0.7;
+            const targetAngleNormalized = (-targetIdx * arc + jitter) % (Math.PI * 2);
+            
+            const startRotation = currentRotation % (Math.PI * 2);
+            let deltaAngle = targetAngleNormalized - startRotation;
+            if (deltaAngle < 0) deltaAngle += Math.PI * 2;
+            const totalDelta = extraSpins + deltaAngle;
+
+            const duration = 4600 + Math.random() * 900; // 4.6 ~ 5.5 秒流暢減速
+            const startTime = performance.now();
+            let lastSectorPassed = -1;
+
+            // 五次方緩出函數 (Quintic Ease-Out)：前段疾轉，後段細膩滑行停駐
+            function easeOutQuint(t) {
+                return 1 - Math.pow(1 - t, 5);
+            }
+
+            function animateSpin(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutQuint(progress);
+
+                currentRotation = startRotation + totalDelta * eased;
+                drawWheel();
+
+                // 計算目前指針經過哪一格，觸發木魚/卡榫音效
+                const currentIdx = getIndexAtTopPointer(currentRotation, total);
+                if (currentIdx !== lastSectorPassed) {
+                    const instantaneousSpeed = 1 - progress;
+                    audioEngine.playTick(instantaneousSpeed);
+                    lastSectorPassed = currentIdx;
+
+                    // 更新下方即時卦名預覽
+                    const previewItem = activeItems[currentIdx];
+                    document.getElementById('hover-preview-bar').innerHTML = 
+                        `<span class="text-gold-400 font-serif tracking-wider">天機流轉：${previewItem.symbol} 第${previewItem.id}卦 · ${previewItem.name}</span>`;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    // 轉動結束
+                    isSpinning = false;
+                    spinBtn.classList.remove('scale-95', 'opacity-90');
+                    spinTitle.textContent = '起卦';
+                    spinSub.textContent = '點擊轉動';
+
+                    const finalIdx = getIndexAtTopPointer(currentRotation, total);
+                    selectedIndex = finalIdx;
+                    drawWheel();
+
+                    const resultHex = activeItems[finalIdx];
+                    audioEngine.playRevealChord();
+                    displayHexagramResult(resultHex, true);
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        // 計算正上方指針所指的扇區索引
+        function getIndexAtTopPointer(rotation, total) {
+            const arc = (Math.PI * 2) / total;
+            let normalized = (-rotation) % (Math.PI * 2);
+            if (normalized < 0) normalized += Math.PI * 2;
+            const idx = Math.round(normalized / arc) % total;
+            return idx;
+        }
+
+        /**
+         * ============================================================================
+         * 5. 滑鼠懸停互動與點擊選取
+         * ============================================================================
+         */
+        canvas.addEventListener('mousemove', (e) => {
+            if (isSpinning) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            const dist = Math.hypot(x, y);
+            const outerR = rect.width / 2;
+            const innerR = rect.width * 0.16;
+
+            if (dist > innerR && dist < outerR) {
+                let angle = Math.atan2(y, x) + Math.PI / 2 - currentRotation;
+                const total = activeItems.length;
+                const arc = (Math.PI * 2) / total;
+                angle = (angle + arc / 2) % (Math.PI * 2);
+                if (angle < 0) angle += Math.PI * 2;
+                const idx = Math.floor(angle / arc) % total;
+
+                if (idx !== hoveredIndex) {
+                    hoveredIndex = idx;
+                    drawWheel();
+                    const item = activeItems[idx];
+                    document.getElementById('hover-preview-bar').innerHTML = 
+                        `<span class="text-gold-300 font-serif">${item.symbol} 第${item.id}卦【${item.name}】</span><span class="mx-2 text-gray-600">|</span><span class="text-gray-300">${item.nature}</span>`;
+                }
+            } else if (hoveredIndex !== -1) {
+                hoveredIndex = -1;
+                drawWheel();
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (!isSpinning && hoveredIndex !== -1) {
+                hoveredIndex = -1;
+                drawWheel();
+            }
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (isSpinning) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            const dist = Math.hypot(x, y);
+            if (dist > rect.width * 0.16 && dist < rect.width / 2) {
+                startSpin();
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 6. 卦象解讀卡片渲染與歷史紀錄管理
+         * ============================================================================
+         */
+        function displayHexagramResult(hex, saveToHistory = false) {
+            document.getElementById('empty-result-card').classList.add('hidden');
+            const card = document.getElementById('result-card');
+            card.classList.remove('hidden');
+
+            // 處理問念問題
+            const questionVal = document.getElementById('question-input').value.trim();
+            const qBox = document.getElementById('result-question-box');
+            if (questionVal) {
+                qBox.classList.remove('hidden');
+                document.getElementById('result-question-text').textContent = questionVal;
+            } else {
+                qBox.classList.add('hidden');
+            }
+
+            // 填入卦象資訊
+            document.getElementById('res-symbol').textContent = hex.symbol;
+            document.getElementById('res-number').textContent = `第 ${hex.id} 卦`;
+            document.getElementById('res-trigrams').textContent = hex.trigrams;
+            document.getElementById('res-name').textContent = hex.name;
+            document.getElementById('res-nature').textContent = hex.nature;
+            document.getElementById('res-stance-badge').textContent = `決策傾向：${hex.stance}`;
+            document.getElementById('res-classic').textContent = hex.classic;
+            document.getElementById('res-summary').textContent = hex.summary;
+            document.getElementById('res-action-keyword').textContent = hex.keyword;
+            document.getElementById('res-advice').textContent = hex.advice;
+
+            // 吉凶徽章動態配色
+            const luckBadge = document.getElementById('res-luck-badge');
+            luckBadge.textContent = hex.luck;
+            if (hex.luck === '大吉') {
+                luckBadge.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wider bg-gradient-to-r from-gold-500 to-gold-400 text-ink-950 shadow-gold-glow";
+            } else if (hex.luck === '中吉') {
+                luckBadge.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wider bg-jade-500/20 text-jade-300 border border-jade-400/50";
+            } else if (hex.luck.includes('凶')) {
+                luckBadge.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wider bg-cinnabar-500/25 text-red-300 border border-cinnabar-500/60";
+            } else {
+                luckBadge.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wider bg-slate-700/60 text-slate-200 border border-slate-500/40";
+            }
+
+            document.getElementById('hover-preview-bar').innerHTML = 
+                `<span class="text-gold-300 font-serif font-bold">✦ 所得卦象：${hex.symbol} 第${hex.id}卦【${hex.name}】（${hex.luck}）</span>`;
+
+            // 儲存至 localStorage 歷史紀錄
+            if (saveToHistory) {
+                const record = {
+                    uid: Date.now(),
+                    time: new Date().toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                    question: questionVal || '未輸入特定問題（隨心起卦）',
+                    hexId: hex.id,
+                    mode: currentMode
+                };
+                historyRecords.unshift(record);
+                if (historyRecords.length > 50) historyRecords.pop();
+                localStorage.setItem('iching_wheel_history_v1', JSON.stringify(historyRecords));
+                renderHistoryList();
+            }
+
+            // 手機版自動平滑捲動至結果卡片
+            if (window.innerWidth < 1024) {
+                setTimeout(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 150);
+            }
+        }
+
+        // 載入與渲染歷史紀錄
+        function loadHistory() {
+            try {
+                const saved = localStorage.getItem('iching_wheel_history_v1');
+                if (saved) historyRecords = JSON.parse(saved);
+            } catch (e) {
+                historyRecords = [];
+            }
+            renderHistoryList();
+        }
+
+        function renderHistoryList() {
+            const listEl = document.getElementById('history-list');
+            const badgeEl = document.getElementById('history-badge');
+
+            if (historyRecords.length > 0) {
+                badgeEl.textContent = historyRecords.length;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+
+            if (historyRecords.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-16 text-gray-500">
+                        <div class="text-3xl mb-2">☯</div>
+                        <p class="text-sm">尚無占卜紀錄</p>
+                        <p class="text-xs mt-1">轉動羅盤起卦後將自動為您留存紀錄</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = historyRecords.map(rec => {
+                const hex = HEXAGRAMS_64.find(h => h.id === rec.hexId) || HEXAGRAMS_64[0];
+                return `
+                    <div onclick="restoreHistoryItem(${rec.uid})" class="p-3.5 rounded-2xl bg-ink-950/80 hover:bg-ink-800 border border-gold-500/20 hover:border-gold-400/50 cursor-pointer transition-all group">
+                        <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1.5">
+                            <span>${rec.time} · ${rec.mode === 64 ? '六十四卦' : '八卦'}</span>
+                            <span class="px-2 py-0.5 rounded bg-gold-500/10 text-gold-300">${hex.luck}</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-3xl text-gold-400 font-serif">${hex.symbol}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-serif font-bold text-gray-100 group-hover:text-gold-300 transition-colors">
+                                    第${hex.id}卦 · ${hex.name}
+                                </div>
+                                <div class="text-xs text-gray-400 truncate mt-0.5">問：${escapeHtml(rec.question)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function restoreHistoryItem(uid) {
+            const rec = historyRecords.find(r => r.uid === uid);
+            if (!rec) return;
+            const hex = HEXAGRAMS_64.find(h => h.id === rec.hexId);
+            if (!hex) return;
+
+            if (rec.question && rec.question !== '未輸入特定問題（隨心起卦）') {
+                document.getElementById('question-input').value = rec.question;
+                document.getElementById('clear-question-btn').classList.remove('hidden');
+            }
+            displayHexagramResult(hex, false);
+            toggleHistoryDrawer();
+            showToast(`已載入「第${hex.id}卦 ${hex.name}」的占卜解讀`);
+        }
+
+        function clearHistory() {
+            historyRecords = [];
+            localStorage.removeItem('iching_wheel_history_v1');
+            renderHistoryList();
+            showToast("已清空所有占卜紀錄");
+        }
+
+        function toggleHistoryDrawer() {
+            const drawer = document.getElementById('history-drawer');
+            const backdrop = document.getElementById('history-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    backdrop.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                });
+            } else {
+                backdrop.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. 全六十四卦典籍速查彈窗與實用工具函數
+         * ============================================================================
+         */
+        function openAllHexagramsModal() {
+            renderEncyclopediaGrid(HEXAGRAMS_64);
+            document.getElementById('encyclopedia-modal').classList.remove('hidden');
+        }
+
+        function closeAllHexagramsModal() {
+            document.getElementById('encyclopedia-modal').classList.add('hidden');
+        }
+
+        function renderEncyclopediaGrid(list) {
+            const grid = document.getElementById('encyclopedia-grid');
+            grid.innerHTML = list.map(hex => `
+                <button onclick="selectFromEncyclopedia(${hex.id})" class="p-3 rounded-2xl bg-ink-950/90 hover:bg-ink-800 border border-gold-500/20 hover:border-gold-400 text-left transition-all flex items-center space-x-3">
+                    <span class="text-3xl text-gold-400 font-serif shrink-0">${hex.symbol}</span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] text-gray-400">第${hex.id}卦 · ${hex.luck}</div>
+                        <div class="font-serif font-bold text-sm text-gray-100 truncate">${hex.name}</div>
+                        <div class="text-[11px] text-jade-400 truncate">${hex.keyword}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function filterHexagrams(keyword) {
+            const q = keyword.trim().toLowerCase();
+            if (!q) {
+                renderEncyclopediaGrid(HEXAGRAMS_64);
+                return;
+            }
+            const filtered = HEXAGRAMS_64.filter(h => 
+                h.name.includes(q) || 
+                String(h.id) === q || 
+                h.luck.includes(q) || 
+                h.keyword.includes(q) ||
+                h.trigrams.includes(q)
+            );
+            renderEncyclopediaGrid(filtered);
+        }
+
+        function selectFromEncyclopedia(id) {
+            const hex = HEXAGRAMS_64.find(h => h.id === id);
+            if (hex) {
+                displayHexagramResult(hex, false);
+                closeAllHexagramsModal();
+            }
+        }
+
+        // 複製占卜結果到剪貼簿 (相容 iframe 環境)
+        function copyResultText() {
+            const name = document.getElementById('res-name').textContent;
+            const num = document.getElementById('res-number').textContent;
+            const sym = document.getElementById('res-symbol').textContent;
+            const luck = document.getElementById('res-luck-badge').textContent;
+            const classic = document.getElementById('res-classic').textContent;
+            const advice = document.getElementById('res-advice').textContent;
+            const q = document.getElementById('question-input').value.trim();
+
+            const text = [
+                `【易經決斷羅盤】${sym} ${num} · ${name}（${luck}）`,
+                q ? `所問之事：${q}` : '',
+                `卦辭精要：${classic}`,
+                `決斷指南：${advice}`
+            ].filter(Boolean).join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("已複製完整卦象解讀至剪貼簿！");
+            } catch (err) {
+                showToast("複製失敗，請手動選取文字");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 輸入框清除按鈕控制
+        const qInput = document.getElementById('question-input');
+        const clearQBtn = document.getElementById('clear-question-btn');
+        qInput.addEventListener('input', () => {
+            clearQBtn.classList.toggle('hidden', qInput.value.length === 0);
+        });
+        function clearQuestion() {
+            qInput.value = '';
+            clearQBtn.classList.add('hidden');
+            qInput.focus();
+        }
+
+        // 輕量浮動提示
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // 初始化
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            resizeCanvas();
+        });
+    </script>
+</body>
+</html>
